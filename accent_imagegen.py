@@ -171,8 +171,8 @@ def render_feed(title, category, date, source, seed=None):
     fs = _font(IN, 30, 500)
     d.text((70, fy), source, font=fs, fill=STEEL)
     fh = _font(SG, 32, 700)
-    hw = d.textlength("@accent.tech", font=fh)
-    d.text((W - 70 - hw, fy), "@accent.tech", font=fh, fill=CYAN)
+    hw = d.textlength("@accent_tech", font=fh)
+    d.text((W - 70 - hw, fy), "@accent_tech", font=fh, fill=CYAN)
     return img
 
 
@@ -200,7 +200,7 @@ def render_reel_cover(title, date, seed=None):
         ty += 122
 
     fh = _font(SG, 40, 700)
-    d.text((80, H - 480), "@accent.tech", font=fh, fill=CYAN)
+    d.text((80, H - 480), "@accent_tech", font=fh, fill=CYAN)
     fs = _font(IN, 30, 500)
     d.text((80, H - 420), "Noticias tech en 60 segundos", font=fs, fill=STEEL)
     return img
