@@ -134,11 +134,11 @@ def _wordmark(d, x, y, size=54):
 
 
 def render_feed(title, category, date, source, seed=None):
-    """Post de feed 1080x1080 (1:1, dentro del limite 1920x1080 de la API de Meta)."""
+    """Post de feed 1080x1350 (4:5) en JPEG (Meta rechaza PNG)."""
     if category not in CATS:
         raise ValueError(f"categoria invalida: {category} (usa {list(CATS)})")
     label, color = CATS[category]
-    W, H = 1080, 1080
+    W, H = 1080, 1350
     img = _tech_bg(W, H, color, seed if seed is not None else abs(hash(title)) % 9999)
     d = ImageDraw.Draw(img)
 
@@ -146,28 +146,28 @@ def render_feed(title, category, date, source, seed=None):
     for i in range(band_h):
         d.line([(0, i), (W, i)], fill=_lerp(BRAND, color, i / band_h))
 
-    _wordmark(d, 70, 56)
+    _wordmark(d, 70, 64)
     fd = _font(IN, 30, 500)
     dw = d.textlength(date, font=fd)
-    d.text((W - 70 - dw, 70), date, font=fd, fill=STEEL)
+    d.text((W - 70 - dw, 78), date, font=fd, fill=STEEL)
 
     fc = _font(SG, 34, 700)
     cw = d.textlength(label, font=fc)
-    chip_x, chip_y, pad = 70, 200, 28
+    chip_x, chip_y, pad = 70, 260, 28
     d.rounded_rectangle([chip_x - 4, chip_y - 4, chip_x + cw + pad * 2 + 4, chip_y + 80],
                         radius=42, fill=_lerp(color, NAVY, 0.55))
     d.rounded_rectangle([chip_x, chip_y, chip_x + cw + pad * 2, chip_y + 76],
                         radius=38, fill=color)
     d.text((chip_x + pad, chip_y + 16), label, font=fc, fill=WHITE)
 
-    ft = _font(SG, 84, 700)
-    ty = chip_y + 150
+    ft = _font(SG, 88, 700)
+    ty = chip_y + 170
     for ln in _wrap(d, title, ft, W - 140, 4):
         d.text((70, ty), ln, font=ft, fill=WHITE)
-        ty += 100
-    d.rounded_rectangle([70, ty + 26, 190, ty + 38], radius=6, fill=color)
+        ty += 108
+    d.rounded_rectangle([70, ty + 30, 190, ty + 42], radius=6, fill=color)
 
-    fy = H - 130
+    fy = H - 150
     fs = _font(IN, 30, 500)
     d.text((70, fy), source, font=fs, fill=STEEL)
     fh = _font(SG, 32, 700)
@@ -252,17 +252,18 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length) or b"{}")
             img = render(payload)
             buf = io.BytesIO()
-            img.save(buf, format="PNG")
-            png = buf.getvalue()
+            img.save(buf, format="JPEG", quality=92)
+            jpg = buf.getvalue()
             if self.path == "/render":
                 self.send_response(200)
-                self.send_header("Content-Type", "image/png")
-                self.send_header("Content-Length", str(len(png)))
+                self.send_header("Content-Type", "image/jpeg")
+                self.send_header("Content-Length", str(len(jpg)))
                 self.end_headers()
-                self.wfile.write(png)
+                self.wfile.write(jpg)
             else:
                 self._send_json(200, {"ok": True,
-                                      "png_base64": base64.b64encode(png).decode()})
+                                      "jpeg_base64": base64.b64encode(jpg).decode(),
+                                      "png_base64": base64.b64encode(jpg).decode()})
         except ValueError as e:
             self._send_json(400, {"ok": False, "error": str(e)})
         except Exception as e:
