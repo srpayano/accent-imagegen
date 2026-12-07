@@ -134,11 +134,11 @@ def _wordmark(d, x, y, size=54):
 
 
 def render_feed(title, category, date, source, seed=None):
-    """Post de feed 1080x1350 (4:5)."""
+    """Post de feed 1080x1080 (1:1, dentro del limite 1920x1080 de la API de Meta)."""
     if category not in CATS:
         raise ValueError(f"categoria invalida: {category} (usa {list(CATS)})")
     label, color = CATS[category]
-    W, H = 1080, 1350
+    W, H = 1080, 1080
     img = _tech_bg(W, H, color, seed if seed is not None else abs(hash(title)) % 9999)
     d = ImageDraw.Draw(img)
 
@@ -146,28 +146,28 @@ def render_feed(title, category, date, source, seed=None):
     for i in range(band_h):
         d.line([(0, i), (W, i)], fill=_lerp(BRAND, color, i / band_h))
 
-    _wordmark(d, 70, 64)
+    _wordmark(d, 70, 56)
     fd = _font(IN, 30, 500)
     dw = d.textlength(date, font=fd)
-    d.text((W - 70 - dw, 78), date, font=fd, fill=STEEL)
+    d.text((W - 70 - dw, 70), date, font=fd, fill=STEEL)
 
     fc = _font(SG, 34, 700)
     cw = d.textlength(label, font=fc)
-    chip_x, chip_y, pad = 70, 260, 28
+    chip_x, chip_y, pad = 70, 200, 28
     d.rounded_rectangle([chip_x - 4, chip_y - 4, chip_x + cw + pad * 2 + 4, chip_y + 80],
                         radius=42, fill=_lerp(color, NAVY, 0.55))
     d.rounded_rectangle([chip_x, chip_y, chip_x + cw + pad * 2, chip_y + 76],
                         radius=38, fill=color)
     d.text((chip_x + pad, chip_y + 16), label, font=fc, fill=WHITE)
 
-    ft = _font(SG, 88, 700)
-    ty = chip_y + 170
+    ft = _font(SG, 84, 700)
+    ty = chip_y + 150
     for ln in _wrap(d, title, ft, W - 140, 4):
         d.text((70, ty), ln, font=ft, fill=WHITE)
-        ty += 108
-    d.rounded_rectangle([70, ty + 30, 190, ty + 42], radius=6, fill=color)
+        ty += 100
+    d.rounded_rectangle([70, ty + 26, 190, ty + 38], radius=6, fill=color)
 
-    fy = H - 150
+    fy = H - 130
     fs = _font(IN, 30, 500)
     d.text((70, fy), source, font=fs, fill=STEEL)
     fh = _font(SG, 32, 700)
